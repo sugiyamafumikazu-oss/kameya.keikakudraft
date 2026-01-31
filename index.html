@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有限会社亀屋 事業計画書ダッシュボード | 躍進的な事業推進のための設備投資支援事業</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Config & Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdfbf7', // Cream background
+                            100: '#f7f1e3',
+                            200: '#efe2c5',
+                            300: '#e5cd9e', // Bread crust light
+                            500: '#d97706', // Golden brown (Action)
+                            600: '#b45309',
+                            800: '#78350f', // Dark coffee (Text)
+                            900: '#4a4036',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #4a4036;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .tab-active {
+            border-bottom: 3px solid #d97706;
+            color: #78350f;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            color: #9ca3af;
+        }
+        .tab-inactive:hover {
+            color: #d97706;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f1e3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 4px;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+    <!-- Placeholder Comments -->
+    <!-- Chosen Palette: Warm Bread & Professional (Cream, Golden Brown, Dark Coffee) - Evokes bakery tradition while maintaining business clarity. -->
+    <!-- Application Structure Plan: Dashboard Layout with Side/Top Navigation. 
+         Structure is based on the "12 Business Plan" form requirements but reorganized for narrative flow:
+         1. Overview (History & Identity)
+         2. The Challenge (Why we need help - Data focus)
+         3. The Solution (Investment details - Before/After)
+         4. Strategy (Competitiveness & Excellence)
+         5. Future (Projections & Growth)
+         Rationale: Allows the reviewer to first understand the "Crisis of Success" (too much demand), then see the logical solution, and finally the financial impact. -->
+    <!-- Visualization & Content Choices:
+         - Production Capacity Chart: Bar chart to show the 600 -> 1000 jump (Goal: Inform/Compare).
+         - Sales Projection: Line/Bar combo to show growth (Goal: Change/Growth).
+         - Process Flow: Icon-based steps to show efficiency gains (Goal: Organize).
+         - Logic: Extracts data from the "Meeting Notes" (Mentai Madonna popularity) and "Estimate PDFs" (Machine specs) to build a solid case. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-white shadow-sm p-4 flex justify-between items-center z-50 relative">
+        <h1 class="text-xl font-bold text-brand-800">有限会社亀屋 事業計画</h1>
+        <button id="menu-btn" class="text-brand-600 focus:outline-none">
+            <span class="text-2xl">☰</span>
+        </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-64 bg-white border-r border-brand-200 h-screen fixed top-0 left-0 z-40 overflow-y-auto transform transition-transform duration-300">
+        <div class="p-6 border-b border-brand-100">
+            <h1 class="text-2xl font-bold text-brand-800 leading-tight">有限会社亀屋<br><span class="text-sm font-normal text-brand-600">設備投資支援事業計画</span></h1>
+            <p class="mt-2 text-xs text-gray-500">申請区分：Ⅰ 競争力強化</p>
+        </div>
+        <ul class="flex-1 py-4 space-y-1">
+            <li>
+                <button onclick="switchTab('overview')" class="nav-item w-full text-left px-6 py-3 hover:bg-brand-50 transition-colors tab-active" data-target="overview">
+                    1. 事業概要と沿革
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('challenge')" class="nav-item w-full text-left px-6 py-3 hover:bg-brand-50 transition-colors tab-inactive" data-target="challenge">
+                    2. 現状の課題
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('solution')" class="nav-item w-full text-left px-6 py-3 hover:bg-brand-50 transition-colors tab-inactive" data-target="solution">
+                    3. 設備投資計画 (解決策)
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('strategy')" class="nav-item w-full text-left px-6 py-3 hover:bg-brand-50 transition-colors tab-inactive" data-target="strategy">
+                    4. 計画の優秀性・適合性
+                </button>
+            </li>
+            <li>
+                <button onclick="switchTab('growth')" class="nav-item w-full text-left px-6 py-3 hover:bg-brand-50 transition-colors tab-inactive" data-target="growth">
+                    5. 実現性と成長性
+                </button>
+            </li>
+        </ul>
+        <div class="p-6 border-t border-brand-100 bg-brand-50">
+            <p class="text-xs text-gray-500">代表取締役 佐伯 信郎</p>
+            <p class="text-xs text-gray-500">墨田区立花2-1-11</p>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:ml-64 p-6 md:p-12 bg-brand-50 min-h-screen">
+        
+        <!-- Section 1: Overview -->
+        <section id="overview" class="content-section fade-in block">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-8 border-l-4 border-brand-500">
+                    <h2 class="text-2xl font-bold text-brand-800 mb-4">(1) 事業概要</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        <span class="font-bold">「下町の食卓を支える、進化系老舗ベーカリー」</span><br>
+                        昭和27年（1952年）創業。東京都墨田区・江東区エリアを中心に、地域密着型の製パン業を営む。「カメパン」の屋号で親しまれ、伝統的な菓子パンからトレンドを取り入れた惣菜パンまで常時80種類以上を展開。
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        特に看板商品である明太フランスパン<span class="font-bold text-brand-600">「明太マドンナ」</span>は、1日平均600本を売り上げる圧倒的な一番人気商品であり、遠方からの来客も絶えないブランド力を持つ。現在、立花店を中心に複数店舗を展開中。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-lg mb-3 text-brand-800">企業データ</h3>
+                        <ul class="text-sm space-y-2">
+                            <li class="flex justify-between border-b border-gray-100 py-1"><span>会社名</span> <span class="font-medium">有限会社 亀屋</span></li>
+                            <li class="flex justify-between border-b border-gray-100 py-1"><span>代表者</span> <span class="font-medium">佐伯 信郎</span></li>
+                            <li class="flex justify-between border-b border-gray-100 py-1"><span>所在地</span> <span class="font-medium">東京都墨田区立花2-1-11</span></li>
+                            <li class="flex justify-between border-b border-gray-100 py-1"><span>主力商品</span> <span class="font-medium">明太マドンナ、カレーパン他</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-lg mb-3 text-brand-800">沿革ハイライト</h3>
+                        <div class="space-y-3 relative border-l-2 border-brand-200 pl-4 ml-2">
+                            <div class="relative">
+                                <div class="absolute -left-[21px] top-1 w-3 h-3 bg-brand-500 rounded-full"></div>
+                                <p class="text-xs text-gray-500">昭和27年 (1952)</p>
+                                <p class="text-sm font-medium">創業。地域に根ざしたパン屋としてスタート。</p>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[21px] top-1 w-3 h-3 bg-brand-300 rounded-full"></div>
+                                <p class="text-xs text-gray-500">平成9年 (1997)</p>
+                                <p class="text-sm font-medium">現社長 佐伯信郎 入社。商品開発を強化。</p>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[21px] top-1 w-3 h-3 bg-brand-300 rounded-full"></div>
+                                <p class="text-xs text-gray-500">近年</p>
+                                <p class="text-sm font-medium">「明太マドンナ」が大ヒット。メディア掲載多数。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Challenge -->
+        <section id="challenge" class="content-section fade-in hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-brand-800 mb-2">(2) 本助成事業の事業計画：設備導入前</h2>
+                    <p class="text-sm text-gray-500 mb-6">【設備導入前：問題～課題】</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-red-600 mb-4">🚨 「売れすぎて作れない」危機</h3>
+                            <p class="text-gray-700 mb-4 text-justify">
+                                主力商品「明太マドンナ」への需要が爆発的に増加しており、現状の設備と人員では製造が追いついていない。
+                                1日600本の製造が限界であり、夕方には完売。購入できない顧客による<span class="font-bold border-b-2 border-red-200">機会損失が毎日発生</span>している。
+                            </p>
+                            <ul class="space-y-2 mt-4">
+                                <li class="flex items-start">
+                                    <span class="text-red-500 mr-2">⚠</span>
+                                    <span class="text-sm">老朽化したオーブンによる焼成ムラと生産効率の低下</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-red-500 mr-2">⚠</span>
+                                    <span class="text-sm">手作業による分割・成形作業が長時間労働の温床に</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-red-500 mr-2">⚠</span>
+                                    <span class="text-sm">店舗併設工場の狭隘化による作業動線の悪化</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-brand-50 p-4 rounded-lg">
+                            <h4 class="text-center text-sm font-bold text-gray-600 mb-2">現状のボトルネック分析</h4>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="bottleneckChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-gray-500 mt-2">※需要1000本に対し、供給は600本で頭打ち</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Solution -->
+        <section id="solution" class="content-section fade-in hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-brand-800 mb-2">(2) 本助成事業の事業計画：設備導入後</h2>
+                    <p class="text-sm text-gray-500 mb-6">【設備導入後：本事業によって解決されること等】</p>
+                    
+                    <p class="text-lg font-bold text-brand-600 mb-6">
+                        立花店工場の改修および近隣セントラルキッチン(CK)の新設、<br>
+                        最新鋭製パン機器の導入による「生産性革命」
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Machine 1 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="h-10 w-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 mb-3 text-2xl">🔥</div>
+                            <h4 class="font-bold text-gray-800">トーラックスオーブン (4枚4段)</h4>
+                            <p class="text-xs text-gray-500 mt-1">導入先: 立花店新工場</p>
+                            <p class="text-sm mt-2 text-gray-600">欧州天板仕様の縦差ラックオーブン。大量焼成と均一な火通りを実現し、焼成時間を短縮。</p>
+                        </div>
+                        <!-- Machine 2 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="h-10 w-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 mb-3 text-2xl">❄️</div>
+                            <h4 class="font-bold text-gray-800">ブラストチラー & フリーザー</h4>
+                            <p class="text-xs text-gray-500 mt-1">導入先: 立花CK</p>
+                            <p class="text-sm mt-2 text-gray-600">急速冷凍技術により、生地の品質を落とさず計画生産（作り置き）を可能に。早朝作業を削減。</p>
+                        </div>
+                        <!-- Machine 3 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="h-10 w-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 mb-3 text-2xl">⚙️</div>
+                            <h4 class="font-bold text-gray-800">全自動分割丸目機</h4>
+                            <p class="text-xs text-gray-500 mt-1">導入先: 立花CK</p>
+                            <p class="text-sm mt-2 text-gray-600">熟練技術が必要だった分割・丸め工程を自動化。1時間あたりの処理能力を劇的に向上。</p>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Simulation -->
+                    <div class="bg-gray-50 rounded-xl p-6">
+                        <h3 class="font-bold text-center mb-4">生産能力シミュレーション（日産）</h3>
+                        <div class="chart-container">
+                            <canvas id="capacityChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <span class="inline-block px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">結果: 明太マドンナ 1,000本体制へ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Strategy -->
+        <section id="strategy" class="content-section fade-in hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-brand-800 mb-2">(3) 目的との適合性 & (4) 事業計画の優秀性</h2>
+                    
+                    <div class="mb-6">
+                        <span class="bg-brand-500 text-white text-xs font-bold px-2 py-1 rounded">申請区分: Ⅰ 競争力強化</span>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h3 class="font-bold text-lg text-gray-800">適合性: 「攻めの設備投資」</h3>
+                            <p class="text-sm text-gray-600 mt-1">
+                                本事業は、単なる老朽更新ではない。圧倒的な需要があるにも関わらず供給不足に陥っている「高収益商品（明太マドンナ）」の製造ラインを抜本的に強化し、企業の稼ぐ力を直接的に高めるものであるため、「競争力強化」の目的に合致する。
+                            </p>
+                        </div>
+
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h3 class="font-bold text-lg text-gray-800">優秀性: 競合優位性の確立</h3>
+                            <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded">
+                                    <p class="font-bold text-sm text-gray-500 mb-1">自社の強み (Product)</p>
+                                    <p class="text-sm">「明太マドンナ」という強力なアンカー商品を持つ。原価率はカレーパンより低く、利益率が高い。これを増産することは直ちに利益増に直結する。</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded">
+                                    <p class="font-bold text-sm text-gray-500 mb-1">競合との差別化 (Market)</p>
+                                    <p class="text-sm">近隣の競合（ナカヤ等）は伝統的な店舗運営に留まる中、当社はCK（セントラルキッチン）化と冷凍技術の導入により、多店舗展開と労働環境改善を両立させる先進的なモデルへ転換する。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Growth -->
+        <section id="growth" class="content-section fade-in hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-brand-800 mb-2">(5) 実現性 & (6) 成長・発展性</h2>
+
+                    <!-- Feasibility -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">事業計画の実現性</h3>
+                        <ul class="list-disc list-inside text-sm text-gray-700 space-y-2">
+                            <li><span class="font-bold">市場性:</span> 既存顧客による行列と完売実績が、需要の確実性を証明済み。増産分は即座に販売可能。</li>
+                            <li><span class="font-bold">組織体制:</span> 佐伯社長のリーダーシップのもと、新工場稼働に向けた要員配置を計画。オペレーションの標準化により、新人でも高品質な製造が可能に。</li>
+                            <li><span class="font-bold">資金計画:</span> 設備投資総額約4,000万円に対し、本助成金および金融機関からの融資確約により資金調達の目処は立っている。</li>
+                        </ul>
+                    </div>
+
+                    <!-- Growth Chart -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">事業実施後の成長予測 (売上高)</h3>
+                        <p class="text-sm text-gray-600 mb-4">
+                            主力商品の機会損失解消と、生産効率向上による新商品開発余力の創出により、導入翌年度には昨対比120%の売上増を見込む。
+                        </p>
+                        <div class="chart-container">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-brand-50 p-4 rounded border border-brand-200">
+                        <h4 class="font-bold text-brand-800 mb-2">波及効果</h4>
+                        <p class="text-sm text-gray-700">
+                            生産性向上により創出された時間は、従業員の労働時間短縮（働き方改革）および、新商品開発への投資へと還元し、持続可能な成長サイクルを構築する。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        const state = {
+            currentTab: 'overview',
+            data: {
+                bottleneck: {
+                    labels: ['現在の供給限界', '潜在需要', '機会損失'],
+                    data: [600, 1000, 400]
+                },
+                capacity: {
+                    labels: ['明太マドンナ', 'その他惣菜パン', '菓子パン類'],
+                    before: [600, 300, 400],
+                    after: [1000, 450, 500]
+                },
+                growth: {
+                    labels: ['導入前 (R6)', '導入1年後 (R7)', '導入2年後 (R8)', '導入3年後 (R9)'],
+                    sales: [100, 120, 135, 150] // Indexed to 100 for simplicity based on "120%" note
+                }
+            }
+        };
+
+        // Navigation Logic
+        function switchTab(tabId) {
+            // Update State
+            state.currentTab = tabId;
+
+            // Update UI - Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            // Show target section
+            const targetSection = document.getElementById(tabId);
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('block');
+
+            // Update Tab Styles
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if(btn.dataset.target === tabId) {
+                    btn.classList.add('tab-active', 'bg-brand-50');
+                    btn.classList.remove('tab-inactive');
+                } else {
+                    btn.classList.remove('tab-active', 'bg-brand-50');
+                    btn.classList.add('tab-inactive');
+                }
+            });
+
+            // Trigger Chart Render if needed (Lazy Load)
+            if (tabId === 'challenge') renderBottleneckChart();
+            if (tabId === 'solution') renderCapacityChart();
+            if (tabId === 'growth') renderGrowthChart();
+
+            // Mobile menu close
+            const sidebar = document.getElementById('sidebar');
+            if(window.innerWidth < 768) {
+               sidebar.classList.add('hidden');
+            }
+        }
+
+        // Chart Rendering Functions
+        let charts = {};
+
+        function renderBottleneckChart() {
+            if (charts.bottleneck) return; // Already rendered
+            
+            const ctx = document.getElementById('bottleneckChart').getContext('2d');
+            charts.bottleneck = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['現在の供給量', '機会損失 (不足分)'],
+                    datasets: [{
+                        data: [600, 400],
+                        backgroundColor: ['#d97706', '#e5e7eb'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '本/日';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderCapacityChart() {
+            if (charts.capacity) return;
+
+            const ctx = document.getElementById('capacityChart').getContext('2d');
+            charts.capacity = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: state.data.capacity.labels,
+                    datasets: [
+                        {
+                            label: '導入前 (現在)',
+                            data: state.data.capacity.before,
+                            backgroundColor: '#9ca3af',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '導入後 (計画)',
+                            data: state.data.capacity.after,
+                            backgroundColor: '#d97706',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: '日産製造数 (本/個)' } }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                footer: (tooltipItems) => {
+                                    let diff = tooltipItems[1].raw - tooltipItems[0].raw;
+                                    return `増加数: +${diff}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderGrowthChart() {
+            if (charts.growth) return;
+
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            charts.growth = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: state.data.growth.labels,
+                    datasets: [{
+                        label: '売上高推移予測 (現状比%)',
+                        data: state.data.growth.sales,
+                        borderColor: '#d97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#d97706',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: false, 
+                            min: 80,
+                            title: { display: true, text: '指数 (現状=100)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('menu-btn').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('overview');
+        });
+
+    </script>
+</body>
+</html>
